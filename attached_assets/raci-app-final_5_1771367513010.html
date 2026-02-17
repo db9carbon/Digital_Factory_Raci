@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uinsure Digital Factory – RACI App</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root {
+  --navy: #0B1E3D;
+  --navy-mid: #132947;
+  --navy-light: #1A3556;
+  --border: rgba(255,255,255,0.08);
+  --amber: #F2A922;
+  --teal: #0E9E8E;
+  --coral: #E85D3A;
+  --blue: #2B7DD6;
+  --indigo: #5B6FD6;
+  --purple: #8B55C9;
+  --green: #6BAA3A;
+  --pink: #D64070;
+  --cyan: #0B8C99;
+  --muted: rgba(255,255,255,0.4);
+  --r-r: #E85D3A; --r-a: #F2A922; --r-c: #2B7DD6; --r-i: #5B6FD6; --r-l: #0E9E8E;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--navy); color: white; min-height: 100vh; }
+
+/* ── APP HEADER ── */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 40px; border-bottom: 1px solid var(--border);
+  background: rgba(11,30,61,0.95); position: sticky; top: 0; z-index: 100;
+}
+.app-logo { font-size: 16px; font-weight: 700; letter-spacing: -0.3px; }
+.app-logo span { color: var(--amber); }
+.app-logo small { font-size: 11px; color: var(--muted); font-weight: 400; margin-left: 8px; }
+
+.breadcrumb {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 11px; color: var(--muted);
+}
+.breadcrumb-item { cursor: pointer; transition: color 0.15s; }
+.breadcrumb-item:hover { color: white; }
+.breadcrumb-item.active { color: var(--amber); font-weight: 600; }
+.breadcrumb-sep { opacity: 0.3; }
+
+.nav-actions { display: flex; gap: 8px; align-items: center; }
+.nav-btn {
+  font-size: 11px; padding: 5px 12px; border-radius: 5px; cursor: pointer;
+  border: 1px solid var(--border); color: var(--muted); transition: all 0.15s;
+  background: none; font-family: 'DM Sans', sans-serif;
+}
+.nav-btn:hover { color: white; border-color: rgba(255,255,255,0.2); }
+.nav-btn.primary { background: var(--amber); color: var(--navy); border-color: var(--amber); font-weight: 600; }
+
+/* ── LAYER 1: ABSTRACT ── */
+.layer { display: none; }
+.layer.active { display: block; }
+
+.abstract-hero {
+  padding: 40px 40px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.abstract-hero h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.2; margin-bottom: 8px; }
+.abstract-hero h1 span { color: var(--amber); }
+.abstract-hero .badge {
+  font-family: 'DM Mono', monospace; font-size: 9px;
+  background: rgba(242,169,34,0.15); border: 1px solid rgba(242,169,34,0.3);
+  color: var(--amber); padding: 3px 8px; border-radius: 3px; display: inline-block; margin-bottom: 16px;
+}
+.abstract-hero p { font-size: 13px; line-height: 1.7; color: rgba(255,255,255,0.7); max-width: 800px; }
+.abstract-hero p strong { color: white; }
+
+/* Work types */
+.work-types-strip {
+  padding: 16px 40px; border-bottom: 1px solid var(--border);
+  background: rgba(255,255,255,0.015);
+}
+.work-types-inner { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.wt-label { font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--amber); padding-top: 4px; white-space: nowrap; }
+.wt-card {
+  flex: 1; min-width: 160px; border-radius: 6px; padding: 8px 12px;
+  border: 1px solid; cursor: pointer; transition: all 0.2s;
+  position: relative;
+}
+.wt-card:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+.wt-card.active { 
+  box-shadow: 0 0 0 2px var(--amber); 
+  transform: translateY(-2px);
+}
+.wt-card.active::after {
+  content: '✓ Active Filter';
+  position: absolute;
+  top: 4px;
+  right: 8px;
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--amber);
+  letter-spacing: 0.5px;
+}
+.wt-name { font-size: 10px; font-weight: 700; margin-bottom: 3px; }
+.wt-desc { font-size: 9.5px; color: rgba(255,255,255,0.5); line-height: 1.4; }
+
+/* Phase cards */
+.phases-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 0;
+  padding: 32px 40px; gap: 20px;
+}
+.phase-card-wrapper {
+  display: flex; flex-direction: column;
+}
+.phase-card {
+  border-radius: 10px; overflow: hidden; 
+  transition: transform 0.2s, box-shadow 0.2s; position: relative;
+}
+.phase-card:hover { transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,0.4); }
+.phase-card:hover .drill-hint { opacity: 1; }
+.phase-header { padding: 24px 22px 20px; position: relative; }
+.phase-header-content { pointer-events: none; }
+.phase-expand-icon {
+  position: absolute; top: 20px; right: 20px;
+  font-size: 18px; color: rgba(255,255,255,0.4); 
+  width: 32px; height: 32px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.2s; pointer-events: all;
+  z-index: 10;
+}
+.phase-expand-icon:hover { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.8); }
+.phase-card.expanded .phase-expand-icon { transform: rotate(180deg); }
+.phase-label { font-size: 9px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; opacity: 0.6; margin-bottom: 6px; }
+.phase-name { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 4px; }
+.phase-question { font-size: 12px; font-style: italic; opacity: 0.75; margin-bottom: 8px; }
+.phase-timing { font-family: 'DM Mono', monospace; font-size: 10px; opacity: 0.6; display: flex; align-items: center; gap: 5px; }
+.phase-stages-row {
+  display: flex; align-items: center; gap: 4px; padding: 12px 22px;
+  background: rgba(0,0,0,0.2); flex-wrap: wrap;
+}
+.phase-stage-pill {
+  font-family: 'DM Mono', monospace; font-size: 9px; padding: 3px 8px;
+  border-radius: 3px; background: rgba(255,255,255,0.1);
+  display: flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.phase-stage-pill.gate-pill { background: rgba(255,255,255,0.15); }
+.stage-pill-arrow { opacity: 0.4; font-size: 9px; }
+.phase-outputs { padding: 16px 22px; background: rgba(0,0,0,0.15); }
+.phase-outputs-label { font-size: 9px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; opacity: 0.5; margin-bottom: 8px; }
+.phase-output-item { display: flex; align-items: flex-start; gap: 6px; font-size: 10.5px; color: rgba(255,255,255,0.7); padding: 2px 0; line-height: 1.3; }
+.phase-output-dot { width: 4px; height: 4px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.phase-drivers { padding: 14px 22px 16px; background: rgba(0,0,0,0.1); }
+.phase-drivers-label { font-size: 9px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; opacity: 0.5; margin-bottom: 8px; }
+.phase-driver-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.phase-driver-pill {
+  font-size: 9px; padding: 3px 8px; border-radius: 3px;
+  display: flex; align-items: center; gap: 4px;
+}
+.driver-badge { font-size: 8px; font-weight: 700; padding: 1px 4px; border-radius: 2px; }
+.drill-hint {
+  position: absolute; top: 16px; right: 16px; opacity: 0;
+  font-size: 9px; color: rgba(255,255,255,0.5); transition: opacity 0.2s;
+  display: flex; align-items: center; gap: 4px; pointer-events: none;
+}
+
+/* Phase expansion area */
+.phase-expansion {
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.4s ease-out;
+  margin-top: 12px;
+}
+.phase-expansion.open { max-height: 2000px; }
+.phase-expansion-inner {
+  padding: 20px; background: rgba(0,0,0,0.3); border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.phase-expansion-stages {
+  display: flex; gap: 16px; overflow-x: auto; padding-bottom: 10px;
+}
+
+/* Principles footer */
+.principles-footer {
+  display: flex; gap: 0; border-top: 1px solid var(--border);
+  background: rgba(255,255,255,0.015);
+}
+.principle-item {
+  flex: 1; padding: 14px 20px; display: flex; align-items: flex-start; gap: 10px;
+  border-right: 1px solid var(--border); font-size: 10.5px; color: rgba(255,255,255,0.5); line-height: 1.4;
+}
+.principle-item:last-child { border-right: none; }
+.principle-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── LAYER 2: PHASE DETAIL (stages within phase) ── */
+.phase-detail-header {
+  padding: 24px 40px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.phase-detail-title { font-size: 20px; font-weight: 700; }
+.phase-detail-title span { color: var(--amber); }
+.phase-detail-subtitle { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+.stages-row {
+  display: flex; gap: 16px; padding: 32px 40px;
+  overflow-x: auto; padding-bottom: 40px; align-items: flex-start;
+}
+.stage-wrapper {
+  display: flex; flex-direction: column; flex-shrink: 0;
+}
+.stage-card { width: 280px; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.08); transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s; }
+.stage-card:hover { transform: translateY(-3px); box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+.stage-card.expanded { border-color: rgba(255,255,255,0.2); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.stage-card.gate { border: 2px solid; }
+.stage-card-header { padding: 16px 18px 14px; position: relative; display: flex; justify-content: space-between; align-items: flex-start; cursor: pointer; }
+.stage-card-header-content { flex: 1; pointer-events: none; }
+.expand-indicator {
+  font-size: 16px; color: rgba(255,255,255,0.4); transition: transform 0.2s, color 0.2s, background 0.15s;
+  user-select: none; line-height: 1; margin-left: 8px; flex-shrink: 0;
+  width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.expand-indicator:hover { background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); }
+.stage-card.expanded .expand-indicator { transform: rotate(180deg); color: rgba(255,255,255,0.6); }
+.stage-number { font-family: 'DM Mono', monospace; font-size: 9px; opacity: 0.6; margin-bottom: 3px; }
+.stage-name { font-size: 18px; font-weight: 700; line-height: 1.2; }
+.stage-subtitle { font-size: 10px; opacity: 0.65; margin-top: 4px; }
+.gate-icon { font-size: 14px; margin-bottom: 6px; display: block; }
+.stage-card-body { padding: 12px 18px 16px; background: rgba(0,0,0,0.2); cursor: pointer; }
+.stage-section-label {
+  font-size: 8.5px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); margin-bottom: 8px;
+}
+.stage-output-item {
+  display: flex; align-items: flex-start; gap: 6px;
+  font-size: 10px; color: rgba(255,255,255,0.65); padding: 2px 0; line-height: 1.4;
+}
+.stage-output-dot { width: 3px; height: 3px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.stage-raci-summary {
+  display: flex; gap: 4px; flex-wrap: wrap; margin-top: 10px;
+}
+.raci-pill-sm {
+  font-size: 8px; font-weight: 700; font-family: 'DM Mono', monospace;
+  padding: 2px 5px; border-radius: 2px; display: inline-flex; align-items: center; gap: 3px;
+}
+
+/* Expanded detail section - appears below card in horizontal flow */
+.stage-expansion {
+  max-height: 0; overflow: hidden; width: 280px;
+  transition: max-height 0.3s ease-out;
+  background: rgba(0,0,0,0.3); border-radius: 8px; margin-top: 8px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+.stage-expansion.open { max-height: 1200px; }
+.stage-expansion-inner { padding: 16px; }
+.expansion-section { margin-bottom: 16px; }
+.expansion-section:last-child { margin-bottom: 0; }
+.expansion-section-title {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase;
+  color: rgba(255,255,255,0.5); margin-bottom: 8px; padding-bottom: 4px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.expansion-output-item {
+  display: flex; align-items: flex-start; gap: 6px;
+  font-size: 10px; color: rgba(255,255,255,0.7); padding: 4px 0;
+  line-height: 1.4; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.expansion-output-item:last-child { border-bottom: none; }
+.expansion-output-dot { width: 4px; height: 4px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+.expansion-raci-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 5px 0; gap: 8px; border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.expansion-raci-row:last-child { border-bottom: none; }
+.expansion-raci-role { font-size: 10px; font-weight: 500; flex: 1; color: rgba(255,255,255,0.8); line-height: 1.3; }
+.expansion-raci-deliverables { font-size: 9px; color: rgba(255,255,255,0.5); margin-top: 2px; line-height: 1.4; }
+.expansion-pills { display: flex; gap: 3px; flex-shrink: 0; flex-wrap: wrap; }
+.rpill {
+  width: 20px; height: 20px; border-radius: 4px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; font-family: 'DM Mono', monospace;
+}
+.rpill.R { background: rgba(232,93,58,0.3); color: #FF7A5C; border: 1px solid rgba(232,93,58,0.5); }
+.rpill.A { background: rgba(242,169,34,0.3); color: #F2C96A; border: 1px solid rgba(242,169,34,0.5); }
+.rpill.C { background: rgba(43,125,214,0.3); color: #6DB3FF; border: 1px solid rgba(43,125,214,0.5); }
+.rpill.I { background: rgba(91,111,214,0.3); color: #9BAAFF; border: 1px solid rgba(91,111,214,0.5); }
+.rpill.L { background: rgba(14,158,142,0.3); color: #4ECFC2; border: 1px solid rgba(14,158,142,0.5); }
+.batch-info-box {
+  border-radius: 5px; padding: 10px 12px; margin-bottom: 6px; border: 1px solid;
+}
+.batch-info-title { font-size: 9px; font-weight: 700; margin-bottom: 4px; }
+.batch-info-text { font-size: 9px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+
+/* ── LAYER 3: STAGE DETAIL PANEL ── */
+.detail-overlay {
+  position: fixed; top: 0; right: -580px; width: 580px; height: 100vh;
+  background: #0f2440; border-left: 1px solid var(--border);
+  overflow-y: auto; transition: right 0.3s cubic-bezier(0.4,0,0.2,1);
+  z-index: 200; display: flex; flex-direction: column;
+  box-shadow: -4px 0 20px rgba(0,0,0,0.3);
+}
+.detail-overlay.open { right: 0; }
+.detail-close {
+  position: sticky; top: 0; background: #0f2440;
+  padding: 16px 24px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; z-index: 10;
+}
+.detail-close-btn {
+  cursor: pointer; font-size: 20px; color: var(--muted); transition: color 0.15s;
+  background: none; border: none; font-family: 'DM Sans', sans-serif; line-height: 1;
+  width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+  border-radius: 4px;
+}
+.detail-close-btn:hover { color: white; background: rgba(255,255,255,0.05); }
+.detail-stage-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.detail-stage-name { font-size: 22px; font-weight: 700; margin-top: 2px; }
+.detail-body { padding: 24px; flex: 1; }
+.detail-section { margin-bottom: 24px; }
+.detail-section-title {
+  font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 12px; padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.detail-raci-row {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.04);
+  gap: 12px;
+}
+.detail-raci-row:last-child { border-bottom: none; }
+.detail-raci-role { font-size: 12px; font-weight: 500; flex: 1; }
+.detail-raci-deliverables { font-size: 10px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+.detail-pills { display: flex; gap: 4px; flex-shrink: 0; flex-wrap: wrap; }
+.rpill {
+  width: 24px; height: 24px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; font-family: 'DM Mono', monospace; flex-shrink: 0;
+}
+.rpill.R { background: rgba(232,93,58,0.3); color: #FF7A5C; border: 1px solid rgba(232,93,58,0.5); }
+.rpill.A { background: rgba(242,169,34,0.3); color: #F2C96A; border: 1px solid rgba(242,169,34,0.5); }
+.rpill.C { background: rgba(43,125,214,0.3); color: #6DB3FF; border: 1px solid rgba(43,125,214,0.5); }
+.rpill.I { background: rgba(91,111,214,0.3); color: #9BAAFF; border: 1px solid rgba(91,111,214,0.5); }
+.rpill.L { background: rgba(14,158,142,0.3); color: #4ECFC2; border: 1px solid rgba(14,158,142,0.5); }
+.detail-output-item {
+  display: flex; align-items: flex-start; gap: 10px;
+  font-size: 11.5px; color: rgba(255,255,255,0.7); padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04); line-height: 1.5;
+}
+.detail-output-item:last-child { border-bottom: none; }
+.detail-output-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.batch-info {
+  border-radius: 6px; padding: 12px 14px; margin-bottom: 8px;
+  border: 1px solid;
+}
+.batch-info-title { font-size: 10px; font-weight: 700; margin-bottom: 5px; }
+.batch-info-text { font-size: 10.5px; color: rgba(255,255,255,0.65); line-height: 1.6; }
+
+/* ── ROLES VIEW ── */
+.roles-header {
+  padding: 24px 40px 16px; border-bottom: 1px solid var(--border);
+}
+.roles-header h2 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.roles-header p { font-size: 12px; color: var(--muted); }
+.roles-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px; padding: 24px 40px;
+}
+.role-card {
+  background: var(--navy-mid); border: 1px solid var(--border);
+  border-radius: 8px; padding: 16px; cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+.role-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.15); }
+.role-card-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.role-tag {
+  font-size: 9px; padding: 2px 7px; border-radius: 3px;
+  font-family: 'DM Mono', monospace; font-weight: 500;
+}
+.role-summary { font-size: 11px; font-style: italic; color: rgba(255,255,255,0.5); margin-bottom: 10px; line-height: 1.4; }
+.role-detail { font-size: 10.5px; color: rgba(255,255,255,0.65); line-height: 1.6; }
+.role-detail strong { color: rgba(255,255,255,0.85); }
+.role-spec-link {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 10px;
+  font-size: 10px; color: var(--amber); border: 1px solid rgba(242,169,34,0.3);
+  padding: 4px 10px; border-radius: 4px; transition: background 0.15s;
+  text-decoration: none;
+}
+.role-spec-link:hover { background: rgba(242,169,34,0.1); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+
+<!-- ── APP HEADER ── -->
+<header class="app-header">
+  <div class="app-logo">
+    Uinsure <span>Digital Factory</span>
+    <small>· RACI App</small>
+  </div>
+  <div class="breadcrumb" id="breadcrumb">
+    <span class="breadcrumb-item active">Overview</span>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="showAllStages()">View All 9 Stages</button>
+    <button class="nav-btn" onclick="showLayer('roles')" id="btnRoles">Role Definitions</button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════
+     LAYER 1: ABSTRACT OVERVIEW
+══════════════════════════════════════════ -->
+<div id="layer-abstract" class="layer active">
+
+  <div class="abstract-hero">
+    <div class="badge">ABSTRACTED FROM DRAFT v3.0</div>
+    <h1>Uinsure <span>Digital Factory</span> – Manufacturing Line</h1>
+    <p style="margin-top:12px;">
+      Every initiative flows through <strong>three macro phases</strong>: first we <strong>Shape</strong> the idea into a viable,
+      prioritised proposition (30 mins → days); then we <strong>Build</strong> it in disciplined sprints with full design up-front
+      (weeks); finally we <strong>Ship & Prove</strong> value back to the business (hours → ongoing).
+      Two capacity gates act as quality checkpoints — nothing enters the next phase until it's ready and capacity exists.
+    </p>
+  </div>
+
+  <!-- Work types -->
+  <div class="work-types-strip">
+    <div class="work-types-inner">
+      <div class="wt-label">Filter by work type →</div>
+      <div class="wt-card active" id="wt-all" onclick="setWorkTypeFilter('all')" style="background:rgba(255,255,255,0.05); border-color:rgba(255,255,255,0.15);">
+        <div class="wt-name" style="color:#FFFFFF;">📋 All Work Types</div>
+        <div class="wt-desc">Show complete 9-stage flow</div>
+      </div>
+      <div class="wt-card" id="wt-small-change" onclick="setWorkTypeFilter('small-change')" style="background:rgba(14,158,142,0.08); border-color:rgba(14,158,142,0.25);">
+        <div class="wt-name" style="color:#4ECFC2;">⚡ Small Change &amp; Feature Requests</div>
+        <div class="wt-desc">Starts at Discovery · Single squad · No Phase 1</div>
+      </div>
+      <div class="wt-card" id="wt-live-systems" onclick="setWorkTypeFilter('live-systems')" style="background:rgba(43,125,214,0.08); border-color:rgba(43,125,214,0.25);">
+        <div class="wt-name" style="color:#6DB3FF;">🔧 Supporting Live Systems</div>
+        <div class="wt-desc">Build &amp; Release only · No pipeline stages</div>
+      </div>
+      <div class="wt-card" id="wt-tech-debt" onclick="setWorkTypeFilter('tech-debt')" style="background:rgba(91,111,214,0.08); border-color:rgba(91,111,214,0.25);">
+        <div class="wt-name" style="color:#9BAAFF;">🔩 Technical Debt Reduction</div>
+        <div class="wt-desc">No Phase 1 · No Gates · No UAT</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three phase cards -->
+  <div class="phases-grid">
+    <!-- SHAPE -->
+    <div class="phase-card-wrapper">
+      <div class="phase-card" id="phase-card-shape" style="background: linear-gradient(160deg, #1a3a6e 0%, #2d1f5e 100%); border: 1px solid rgba(91,111,214,0.3);">
+        <div class="phase-header">
+          <div class="phase-expand-icon" onclick="togglePhaseExpansion('shape', event)">▼</div>
+          <div class="phase-header-content">
+            <div class="phase-label">Phase 1</div>
+            <div class="phase-name">Shape</div>
+            <div class="phase-question">"Is this worth building, and when?"</div>
+            <div class="phase-timing">⏱ 30 mins + 5 days + 1 gate meeting</div>
+          </div>
+        </div>
+        <div class="phase-stages-row">
+          <span class="phase-stage-pill">01 Idea</span>
+          <span class="stage-pill-arrow">›</span>
+          <span class="phase-stage-pill">02 Feasibility</span>
+          <span class="stage-pill-arrow">›</span>
+          <span class="phase-stage-pill gate-pill">🔒 Gate 1</span>
+        </div>
+        <div class="phase-outputs">
+          <div class="phase-outputs-label">What comes out</div>
+          <div class="phase-output-item"><div class="phase-output-dot" style="background:#5B6FD6;"></div>Business Solution Concept with T-shirt sizing</div>
+          <div class="phase-output-item"><div class="phase-output-dot" style="background:#5B6FD6;"></div>Risk flags &amp; high-level dependencies identified</div>
+          <div class="phase-output-item"><div class="phase-output-dot" style="background:#5B6FD6;"></div>Roadmap allocation &amp; programme lead assigned</div>
+        </div>
+        <div class="phase-drivers">
+          <div class="phase-drivers-label">Who drives this</div>
+          <div class="phase-driver-pills">
+            <span class="phase-driver-pill" style="background:rgba(255,179,71,0.2); color:#FFB347;"><span class="driver-badge" style="background:rgba(242,169,34,0.4); color:#F2C96A;">A</span> Pre-Sales</span>
+            <span class="phase-driver-pill" style="background:rgba(232,93,58,0.2); color:#FF9070;"><span class="driver-badge" style="background:rgba(232,93,58,0.4); color:#FF9070;">R</span> Rel. Mgr</span>
+            <span class="phase-driver-pill" style="background:rgba(43,125,214,0.2); color:#6DB3FF;"><span class="driver-badge" style="background:rgba(242,169,34,0.4); color:#F2C96A;">A</span> Exec Sponsor</span>
+          </div>
+        </div>
+      </div>
+      <div class="phase-expansion" id="phase-expansion-shape">
+        <div class="phase-expansion-inner">
+          <div class="phase-expansion-stages"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BUILD -->
+    <div class="phase-card-wrapper">
+      <div class="phase-card" id="phase-card-build" style="background: linear-gradient(160deg, #1e3d1a 0%, #3d3510 100%); border: 1px solid rgba(107,170,58,0.3);">
+        <div class="phase-header">
+          <div class="phase-expand-icon" onclick="togglePhaseExpansion('build', event)">▼</div>
+          <div class="phase-header-content">
+            <div class="phase-label">Phase 2</div>
+            <div class="phase-name">Build</div>
+            <div class="phase-question">"Design it right, then manufacture it."</div>
+            <div class="phase-timing">⏱ Weeks of Discovery + Sprint cycles + 1 gate</div>
+          </div>
+        </div>
+        <div class="phase-stages-row">
+          <span class="phase-stage-pill">04 Discovery</span>
+          <span class="stage-pill-arrow">›</span>
+          <span class="phase-stage-pill gate-pill">🔒 Gate 2</span>
+          <span class="stage-pill-arrow">›</span>
+          <span class="phase-stage-pill">06 Build &amp; Test</span>
+        </div>
+        <div class="phase-outputs">
+          <div class="phase-outputs-label">What comes out</div>
+          <div class="phase-output-item"><div class="phase-output-dot" style="background:#6BAA3A;"></div>Full BRD, solution blueprint &amp; user stories in Jira</div>
+          <div class="phase-output-item"><div class="phase-output-dot" style="background:#6BAA3A;"></div>Baselined scope with post-discovery estimates</div>
+          <div class="phase-output-item"><div class="phase-output-dot" style="background:#6BAA3A;"></div>Working, tested software with demos</div>
+        </div>
+        <div class="phase-drivers">
+          <div class="phase-drivers-label">Who drives this</div>
+          <div class="phase-driver-pills">
+            <span class="phase-driver-pill" style="background:rgba(14,158,142,0.2); color:#4ECFC2;"><span class="driver-badge" style="background:rgba(242,169,34,0.4); color:#F2C96A;">A</span> Engineering</span>
+            <span class="phase-driver-pill" style="background:rgba(196,158,255,0.2); color:#C49EFF;"><span class="driver-badge" style="background:rgba(242,169,34,0.4); color:#F2C96A;">A</span> Product</span>
+            <span class="phase-driver-pill" style="background:rgba(123,143,232,0.2); color:#7B8FE8;"><span class="driver-badge" style="background:rgba(14,158,142,0.4); color:#4ECFC2;">L</span> Delivery</span>
+          </div>
+        </div>
+      </div>
+      <div class="phase-expansion" id="phase-expansion-build">
+        <div class="phase-expansion-inner">
+          <div class="phase-expansion-stages"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHIP & PROVE -->
+    <div class="phase-card-wrapper">
+      <div class="phase-card" id="phase-card-ship" style="background: linear-gradient(160deg, #2d1520 0%, #1a2d3d 100%); border: 1px solid rgba(214,64,112,0.3);">
+        <div class="phase-header">
+          <div class="phase-expand-icon" onclick="togglePhaseExpansion('ship', event)">▼</div>
+          <div class="phase-header-content">
+            <div class="phase-label">Phase 3</div>
+            <div class="phase-name">Ship &amp; Prove</div>
+            <div class="phase-question">"Validate, deploy, and prove value."</div>
+            <div class="phase-timing">⏱ 1–2 weeks UAT + hours deploy + ongoing</div>
+          </div>
+        </div>
+        <div class="phase-stages-row">
+          <span class="phase-stage-pill">07 UAT</span>
+          <span class="stage-pill-arrow">›</span>
+          <span class="phase-stage-pill">08 Release</span>
+          <span class="stage-pill-arrow">›</span>
+          <span class="phase-stage-pill">09 Operate</span>
+        </div>
+        <div class="phase-outputs">
+          <div class="phase-outputs-label">What comes out</div>
+          <div class="phase-output-item"><div class="phase-output-dot" style="background:#D64070;"></div>Business sign-off with acceptance criteria met</div>
+          <div class="phase-output-item"><div class="phase-output-dot" style="background:#D64070;"></div>Smoke-tested deployment, live in production</div>
+          <div class="phase-output-item"><div class="phase-output-dot" style="background:#D64070;"></div>Value metrics vs. baseline &amp; lessons learned</div>
+        </div>
+        <div class="phase-drivers">
+          <div class="phase-drivers-label">Who drives this</div>
+          <div class="phase-driver-pills">
+            <span class="phase-driver-pill" style="background:rgba(123,143,232,0.2); color:#7B8FE8;"><span class="driver-badge" style="background:rgba(242,169,34,0.4); color:#F2C96A;">A</span> Delivery</span>
+            <span class="phase-driver-pill" style="background:rgba(43,125,214,0.2); color:#6DB3FF;"><span class="driver-badge" style="background:rgba(242,169,34,0.4); color:#F2C96A;">A</span> Exec Sponsor</span>
+            <span class="phase-driver-pill" style="background:rgba(77,200,216,0.2); color:#4DC8D8;"><span class="driver-badge" style="background:rgba(232,93,58,0.4); color:#FF9070;">R</span> Bus. Stakeholder</span>
+          </div>
+        </div>
+      </div>
+      <div class="phase-expansion" id="phase-expansion-ship">
+        <div class="phase-expansion-inner">
+          <div class="phase-expansion-stages"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Principles footer -->
+  <div class="principles-footer">
+    <div class="principle-item"><span class="principle-icon">⚡</span>Lightweight at the front — intake takes 30 mins</div>
+    <div class="principle-item"><span class="principle-icon">🔍</span>Deep where it matters — Discovery saves multiples in rework</div>
+    <div class="principle-item"><span class="principle-icon">📦</span>Pull, not push — work enters when ready and capacity exists</div>
+    <div class="principle-item"><span class="principle-icon">🔧</span>Quality at source — cheapest to fix where problems originate</div>
+    <div class="principle-item"><span class="principle-icon">📊</span>Batch smartly — epics release to Build as ready, don't wait for full spec</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LAYER 2: PHASE DETAIL (stages within phase)
+══════════════════════════════════════════ -->
+<div id="layer-phase" class="layer">
+  <div class="phase-detail-header">
+    <div>
+      <div class="phase-detail-title">Phase: <span id="phaseTitle"></span></div>
+      <div class="phase-detail-subtitle" id="phaseSubtitle"></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="nav-btn" onclick="expandAllInView()">Expand All</button>
+      <button class="nav-btn" onclick="collapseAllInView()">Collapse All</button>
+    </div>
+  </div>
+  <div class="stages-row" id="stagesContainer"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LAYER 2B: ALL STAGES VIEW
+══════════════════════════════════════════ -->
+<div id="layer-all-stages" class="layer">
+  <div class="phase-detail-header">
+    <div>
+      <div class="phase-detail-title">All <span>9 Stages</span> – Complete Manufacturing Line</div>
+      <div class="phase-detail-subtitle">Full Demand-to-Value flow · Scroll horizontally</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="nav-btn" onclick="expandAllInView()">Expand All</button>
+      <button class="nav-btn" onclick="collapseAllInView()">Collapse All</button>
+    </div>
+  </div>
+  <div class="stages-row" id="allStagesContainer"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LAYER 3: STAGE DETAIL PANEL
+══════════════════════════════════════════ -->
+<div class="detail-overlay" id="detailPanel">
+  <div class="detail-close">
+    <div>
+      <div class="detail-stage-label" id="detailLabel"></div>
+      <div class="detail-stage-name" id="detailName"></div>
+    </div>
+    <button class="detail-close-btn" onclick="closeDetail()">✕</button>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     LAYER 4: ROLES
+══════════════════════════════════════════ -->
+<div id="layer-roles" class="layer">
+  <div class="roles-header">
+    <h2>Role Definitions</h2>
+    <p>All roles derived from RACI assignments across the 9 stages. Click any role for the full spec.</p>
+  </div>
+  <div class="roles-grid" id="rolesGrid"></div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════
+
+const STAGES = [
+  {
+    id: 1, number: "Stage 01", name: "Idea", subtitle: "Demand Intake", phase: "shape",
+    color: "#2B7DD6", timing: "30 mins", gate: false,
+    batch: null,
+    outputs: ["Demand Intake Form", "Defined business outcomes", "Ideation form submitted"],
+    deliverables: {},
+    raci: [
+      { role: "Exec Sponsor", pills: ["A"] },
+      { role: "Relationship Mgr", pills: ["R","L"] },
+      { role: "Pre-Sales & Business Solution", pills: ["A","R"] },
+      { role: "BA", pills: ["I"] },
+      { role: "PM", pills: ["I"] },
+      { role: "PO (via Head of PO)", pills: [] },
+      { role: "Product", pills: ["I"] }, { role: "Delivery", pills: ["I"] },
+      { role: "Delivery Mgr", pills: [] },
+      { role: "Engineering", pills: [] },
+      { role: "Business Stakeholder", pills: [] },
+    ]
+  },
+  {
+    id: 2, number: "Stage 02", name: "Feasibility", subtitle: "Business Case & Sizing", phase: "shape",
+    color: "#5B6FD6", timing: "3–5 days", gate: false,
+    batch: null,
+    outputs: ["Business Solution Concept", "High Level BRD (draft)", "T-shirt sizing", "Risk flags", "Squad identification", "High-level dependencies"],
+    deliverables: {
+      "Pre-Sales & Business Solution": "Business Solution Concept, High Level BRD, T-shirt sizing",
+      "Engineering": "Technical T-shirt sizing, Technical risk flags"
+    },
+    raci: [
+      { role: "Exec Sponsor", pills: ["I"] },
+      { role: "Relationship Mgr", pills: ["C"] },
+      { role: "Pre-Sales & Business Solution", pills: ["A","R","L"] },
+      { role: "BA", pills: ["R"] },
+      { role: "PM", pills: ["R"] },
+      { role: "PO (via Head of PO)", pills: ["C"] },
+      { role: "Product", pills: ["I"] }, { role: "Delivery", pills: ["I"] },
+      { role: "Delivery Mgr", pills: ["I"] },
+      { role: "Engineering", pills: ["R","C"] },
+      { role: "Business Stakeholder", pills: ["C"] },
+    ]
+  },
+  {
+    id: "g1", number: "Gate", name: "Capacity Gate 1", subtitle: "Prioritisation & Roadmap Commitment", phase: "shape",
+    color: "#8B55C9", timing: "1 meeting", gate: true,
+    batch: null,
+    outputs: ["Prioritisation decision", "Updated roadmap", "Programme lead assigned", "Schedule allocation"],
+    deliverables: {
+      "Exec Sponsor": "Prioritisation decision, Roadmap approval",
+      "Delivery": "Updated roadmap, Schedule allocation"
+    },
+    raci: [
+      { role: "Exec Sponsor", pills: ["A","R"] },
+      { role: "Relationship Mgr", pills: ["I"] },
+      { role: "Pre-Sales & Business Solution", pills: ["R","C"] },
+      { role: "BA", pills: ["C"] },
+      { role: "PM", pills: ["R"] },
+      { role: "PO (via Head of PO)", pills: ["R","C"] },
+      { role: "Product", pills: ["I"] },
+      { role: "Delivery", pills: ["A","L","R"] },
+      { role: "Delivery Mgr", pills: ["C"] },
+      { role: "Engineering", pills: ["C"] },
+      { role: "Business Stakeholder", pills: ["I"] },
+    ]
+  },
+  {
+    id: 3, number: "Stage 04", name: "Discovery & Design", subtitle: "Blueprint & Work Packaging", phase: "build",
+    color: "#0E9E8E", timing: "days–2 weeks", gate: false,
+    batch: {
+      project: { label: "🏗️ Project", text: "E2E solution design first → then release epics to Build as each is ready", color: "#F2A922", bg: "rgba(242,169,34,0.1)", border: "rgba(242,169,34,0.3)" },
+      other: { label: "⚡ Small Change / Tech Debt", text: "Fast-track Discovery → straight to Build when ready", color: "#4ECFC2", bg: "rgba(14,158,142,0.1)", border: "rgba(14,158,142,0.3)" }
+    },
+    outputs: ["Full BRD", "Solution blueprint", "Architecture blueprint", "User stories in Jira", "Lead squad assignment", "Squad work packages"],
+    deliverables: {
+      "Pre-Sales & Business Solution": "Business requirements validation, Solution blueprint",
+      "BA": "Full BRD, User stories, Integration contracts",
+      "PM": "Cross-squad dependency map, Orchestration recommendation",
+      "PO (via Head of PO)": "Story prioritisation, Acceptance criteria drafts",
+      "Delivery Mgr": "Delivery plan, Cross-squad dependencies",
+      "Engineering": "Technical design, Architecture blueprint, Integration specs"
+    },
+    raci: [
+      { role: "Exec Sponsor", pills: ["I"] },
+      { role: "Relationship Mgr", pills: ["C"] },
+      { role: "Pre-Sales & Business Solution", pills: ["A","L"] },
+      { role: "BA", pills: ["R"] },
+      { role: "PM", pills: ["R"] },
+      { role: "PO (via Head of PO)", pills: ["A","R","L"] },
+      { role: "Product", pills: ["A"] },
+      { role: "Delivery", pills: ["A"] },
+      { role: "Delivery Mgr", pills: ["R"] },
+      { role: "Engineering", pills: ["A","L"] },
+      { role: "Business Stakeholder", pills: ["C"] },
+    ]
+  },
+  {
+    id: "g2", number: "Gate", name: "Capacity Gate 2", subtitle: "Build Commitment and Schedule", phase: "build",
+    color: "#6BAA3A", timing: "1 meeting", gate: true,
+    batch: null,
+    outputs: ["Baselined scope", "Refined tickets", "Dev squad capacity confirmed", "Post-discovery estimates"],
+    deliverables: {},
+    raci: [
+      { role: "Exec Sponsor", pills: ["I"] },
+      { role: "Relationship Mgr", pills: ["I"] },
+      { role: "Pre-Sales & Business Solution", pills: ["C"] },
+      { role: "BA", pills: ["C"] },
+      { role: "PM", pills: ["R"] },
+      { role: "PO (via Head of PO)", pills: ["R"] },
+      { role: "Product", pills: ["I"] },
+      { role: "Delivery", pills: ["A","L"] },
+      { role: "Delivery Mgr", pills: ["R"] },
+      { role: "Engineering", pills: ["R","C"] },
+      { role: "Business Stakeholder", pills: ["I"] },
+    ]
+  },
+  {
+    id: 4, number: "Stage 06", name: "Build & Test", subtitle: "Manufacturing, in Sprints", phase: "build",
+    color: "#F2A922", timing: "Sprints (scope-dependent)", gate: false,
+    batch: {
+      project: { label: "📦 Batch release", text: "Epics released from Discovery as ready — don't wait for full spec. Each epic enters Build independently.", color: "#F2A922", bg: "rgba(242,169,34,0.08)", border: "rgba(242,169,34,0.25)" }
+    },
+    outputs: ["Working software", "Refined tickets (done)", "Epics done", "Demos", "Regression & proofing"],
+    deliverables: {
+      "PM": "Business/customer dependency coordination",
+      "PO (via Head of PO)": "Acceptance criteria, Story refinement",
+      "Delivery": "Flow monitoring, Confidence tracking, Blockers resolution",
+      "Delivery Mgr": "Sprint delivery, Velocity tracking, Demo coordination, Cross-squad dependencies",
+      "Engineering": "Working software, Unit tests, Integration tests, Technical documentation"
+    },
+    raci: [
+      { role: "Exec Sponsor", pills: ["I"] },
+      { role: "Relationship Mgr", pills: [] },
+      { role: "Pre-Sales & Business Solution", pills: ["I"] },
+      { role: "BA", pills: ["C"] },
+      { role: "PM", pills: ["R"] },
+      { role: "PO (via Head of PO)", pills: ["R"] },
+      { role: "Product", pills: ["C"] },
+      { role: "Delivery", pills: ["R"] },
+      { role: "Delivery Mgr", pills: ["R","L"] },
+      { role: "Engineering", pills: ["A","R"] },
+      { role: "Business Stakeholder", pills: ["I"] },
+    ]
+  },
+  {
+    id: 5, number: "Stage 07", name: "UAT", subtitle: "Business Validation", phase: "ship",
+    color: "#E85D3A", timing: "1–2 weeks", gate: false,
+    batch: null,
+    outputs: ["Business sign-off", "Acceptance criteria met", "Acceptance approval doc"],
+    deliverables: {
+      "Relationship Mgr": "User acceptance coordination, Business stakeholder engagement",
+      "BA": "UAT script execution, Defect logging",
+      "PM": "UAT planning, Test reporting",
+      "PO (via Head of PO)": "Acceptance validation",
+      "Delivery Mgr": "UAT environment management",
+      "Business Stakeholder": "Training materials, Process documentation, Readiness assessment"
+    },
+    raci: [
+      { role: "Exec Sponsor", pills: ["A"] },
+      { role: "Relationship Mgr", pills: ["R","L"] },
+      { role: "Pre-Sales & Business Solution", pills: ["I"] },
+      { role: "BA", pills: ["R"] },
+      { role: "PM", pills: ["C"] },
+      { role: "PO (via Head of PO)", pills: ["R"] },
+      { role: "Product", pills: ["I"] }, { role: "Delivery", pills: ["R"] },
+      { role: "Delivery Mgr", pills: ["R"] },
+      { role: "Engineering", pills: ["C"] },
+      { role: "Business Stakeholder", pills: ["R","L"] },
+    ]
+  },
+  {
+    id: 6, number: "Stage 08", name: "Release", subtitle: "Deployment", phase: "ship",
+    color: "#D64070", timing: "Hours–days", gate: false,
+    batch: null,
+    outputs: ["Smoke test passed", "Acceptance sign-off", "Update delivery plan"],
+    deliverables: {
+      "PO (via Head of PO)": "Release validation",
+      "Delivery": "Release tracking, Deployment confirmation",
+      "Delivery Mgr": "Deployment coordination, Rollback planning, Release documentation",
+      "Engineering": "Deployment execution, Smoke testing",
+      "Business Stakeholder": "Go-live support, User communications, Training delivery"
+    },
+    raci: [
+      { role: "Exec Sponsor", pills: ["I"] },
+      { role: "Relationship Mgr", pills: ["I"] },
+      { role: "Pre-Sales & Business Solution", pills: ["I"] },
+      { role: "BA", pills: ["C"] },
+      { role: "PM", pills: ["C"] },
+      { role: "PO (via Head of PO)", pills: ["R"] },
+      { role: "Product", pills: ["I"] },
+      { role: "Delivery", pills: ["A","R"] },
+      { role: "Delivery Mgr", pills: ["R","L"] },
+      { role: "Engineering", pills: ["R","C"] },
+      { role: "Business Stakeholder", pills: ["R","L"] },
+    ]
+  },
+  {
+    id: 7, number: "Stage 09", name: "Operate & Measure", subtitle: "Value Realisation", phase: "ship",
+    color: "#0B8C99", timing: "Ongoing", gate: false,
+    batch: null,
+    outputs: ["Live monitor", "% Confidence tracked", "Value metrics vs. baseline", "Lessons learned"],
+    deliverables: {
+      "Exec Sponsor": "Value realisation review",
+      "Relationship Mgr": "Business feedback collection",
+      "PO (via Head of PO)": "Feature adoption tracking",
+      "Delivery": "Value metrics reporting, Confidence tracking",
+      "Delivery Mgr": "Operational handover, Lessons learned documentation",
+      "Business Stakeholder": "Adoption monitoring, Continuous improvement recommendations"
+    },
+    raci: [
+      { role: "Exec Sponsor", pills: ["A","R"] },
+      { role: "Relationship Mgr", pills: ["R"] },
+      { role: "Pre-Sales & Business Solution", pills: ["I"] },
+      { role: "BA", pills: ["I"] },
+      { role: "PM", pills: ["C"] },
+      { role: "PO (via Head of PO)", pills: ["R"] },
+      { role: "Product", pills: ["R"] },
+      { role: "Delivery", pills: ["R","L"] },
+      { role: "Delivery Mgr", pills: ["R"] },
+      { role: "Engineering", pills: ["C"] },
+      { role: "Business Stakeholder", pills: ["R"] },
+    ]
+  },
+];
+
+const ROLES = [
+  {
+    name: "Exec Sponsor", color: "#6DB3FF", bg: "rgba(43,125,214,",
+    tag: { bg: "rgba(43,125,214,0.25)", border: "rgba(43,125,214,0.5)", color: "#6DB3FF" },
+    summary: "The strategic owner — decides what gets built and when, signs off the business case, and holds accountability for value realised.",
+    accountable: "Strategic prioritisation at Gate 1 (A/R), UAT sign-off (A), and value realisation at Operate & Measure (A/R).",
+    delivers: "Prioritisation decision, Roadmap approval, Value realisation review.",
+    consulted: "Informed across Feasibility, Discovery, Gate 2, Build, Release.",
+    reportsTo: "CEO / Board",
+    specLink: "#"
+  },
+  {
+    name: "Relationship Manager", color: "#FF9070", bg: "rgba(232,93,58,",
+    tag: { bg: "rgba(232,93,58,0.25)", border: "rgba(232,93,58,0.5)", color: "#FF9070" },
+    summary: "The business voice in the process — brings demand in, coordinates business testing, and closes the loop on value delivered.",
+    accountable: "Leads demand intake at Idea (R/L) and UAT (R/L). Responsible for Operate & Measure business feedback (R).",
+    delivers: "Demand Intake Form, Business outcomes definition, UAT coordination, Business feedback collection.",
+    consulted: "Consulted at Feasibility, Discovery. Not involved in Build.",
+    reportsTo: "Commercial / Account Management",
+    specLink: "#"
+  },
+  {
+    name: "Pre-Sales & Business Solution", color: "#FFB347", bg: "rgba(255,140,0,",
+    tag: { bg: "rgba(255,140,0,0.2)", border: "rgba(255,140,0,0.4)", color: "#FFB347" },
+    summary: "Translates client need into a viable, costed business solution — owns the spec from first conversation through to committed Discovery output.",
+    accountable: "Business solution end-to-end from Idea through Discovery. Leads Feasibility (A/R/L) and Discovery (A/L).",
+    delivers: "Business Solution Concept, High Level BRD, Solution blueprint, T-shirt sizing, Squad identification.",
+    consulted: "Consulted at Gate 1, Informed from Build onwards.",
+    reportsTo: "—",
+    team: "BA and PM report to this capability.",
+    specLink: "#"
+  },
+  {
+    name: "Business Analyst (BA)", color: "#9BAAFF", bg: "rgba(91,111,214,",
+    tag: { bg: "rgba(91,111,214,0.25)", border: "rgba(91,111,214,0.5)", color: "#9BAAFF" },
+    summary: "The requirements engine — documents what the business needs with enough rigour that Engineering can build it right first time.",
+    accountable: "Responsible at Feasibility (R), Discovery (R), UAT (R) — requirements and validation throughout.",
+    delivers: "High Level BRD (draft), Full BRD, User stories, Integration contracts, UAT scripts & defect logging.",
+    consulted: "Consulted at Gate 1, Gate 2, Build, Release.",
+    reportsTo: "Pre-Sales & Business Solution",
+    specLink: "#"
+  },
+  {
+    name: "Project & Programme Manager (PM)", color: "#F2C96A", bg: "rgba(242,169,34,",
+    tag: { bg: "rgba(242,169,34,0.2)", border: "rgba(242,169,34,0.4)", color: "#F2C96A" },
+    summary: "The external dependency coordinator — manages the business and customer interfaces so the delivery team has clean air to build in.",
+    accountable: "Responsible at Feasibility, Gate 1, Discovery, Gate 2, Build — business and customer dependency coordination throughout delivery.",
+    delivers: "Feasibility Assessment, Gate materials, Orchestration recommendation, Business/customer dependency management.",
+    consulted: "Consulted at UAT, Release, Operate.",
+    reportsTo: "Pre-Sales & Business Solution",
+    specLink: "#"
+  },
+  {
+    name: "Product", color: "#C49EFF", bg: "rgba(139,85,201,",
+    tag: { bg: "rgba(139,85,201,0.25)", border: "rgba(139,85,201,0.5)", color: "#C49EFF" },
+    summary: "Sets the product standard — accountable that squads are solving the right problem and that what ships delivers measurable user value.",
+    accountable: "Building the right thing — product decisions at Discovery (A). Consulted at Build, responsible at Operate (R).",
+    delivers: "Product direction, Backlog quality standards, Feature adoption tracking.",
+    consulted: "—",
+    team: "PO (via Head of PO) reports to this capability.",
+    reportsTo: "—",
+    specLink: "#"
+  },
+  {
+    name: "Delivery", color: "#7B8FE8", bg: "rgba(123,143,232,",
+    tag: { bg: "rgba(123,143,232,0.25)", border: "rgba(123,143,232,0.5)", color: "#7B8FE8" },
+    summary: "Runs the manufacturing line — owns the gates, schedule, flow metrics, and ensures demand moves predictably from intake to value.",
+    accountable: "Manufacturing line flow. Gate 1 (A/L/R), Discovery process (A), Gate 2 (A/L), Build flow (R), Release (A/R), Operate (R/L).",
+    delivers: "Updated roadmap, Schedule allocation, Orchestration model, Flow monitoring, Confidence tracking, Value metrics.",
+    consulted: "—",
+    team: "Delivery Managers report to this capability.",
+    reportsTo: "—",
+    specLink: "#"
+  },
+  {
+    name: "Product Owner (PO)", color: "#A3D96A", bg: "rgba(107,170,58,",
+    tag: { bg: "rgba(107,170,58,0.25)", border: "rgba(107,170,58,0.5)", color: "#A3D96A" },
+    summary: "The squad's product conscience — shapes the backlog, defines acceptance, and stays with the work from Discovery all the way through to live.",
+    accountable: "Squad building the right thing — Discovery (A/R/L). Responsible through Build, UAT, Release, and Operate (R all).",
+    delivers: "Product backlog, Story prioritisation, Acceptance criteria, Release & UAT validation, Feature adoption tracking.",
+    consulted: "Consulted at Feasibility, Gate 1.",
+    reportsTo: "Product capability (via Head of PO)",
+    specLink: "#"
+  },
+  {
+    name: "Delivery Manager", color: "#FF80A8", bg: "rgba(214,64,112,",
+    tag: { bg: "rgba(214,64,112,0.25)", border: "rgba(214,64,112,0.5)", color: "#FF80A8" },
+    summary: "Keeps the squad moving — removes blockers, manages cross-squad dependencies, and owns the sprint-to-release execution rhythm.",
+    accountable: "Discovery delivery plan (R), Build execution (R/L), UAT environment (R), Release coordination (R/L), Operate handover (R).",
+    delivers: "Delivery plan, Cross-squad dependencies, Sprint velocity, Demo coordination, Deployment coordination, Lessons learned.",
+    consulted: "Consulted at Gate 1.",
+    reportsTo: "Delivery capability",
+    specLink: "#"
+  },
+  {
+    name: "Engineering", color: "#4ECFC2", bg: "rgba(14,158,142,",
+    tag: { bg: "rgba(14,158,142,0.25)", border: "rgba(14,158,142,0.5)", color: "#4ECFC2" },
+    summary: "Designs and builds the technical solution — accountable for the blueprint in Discovery and the working software through Build and Release.",
+    accountable: "Technical T-shirt sizing at Feasibility (R), Discovery blueprint (A/L), Build technical outcome (A/R), Release deployment (R).",
+    delivers: "Technical T-shirt sizing, Technical risk flags, Architecture blueprint, Integration specs, Working software, Unit & integration tests, Technical documentation, Deployment execution.",
+    consulted: "Consulted at Gate 1, Gate 2, UAT, Operate.",
+    reportsTo: "CTO",
+    specLink: "#"
+  },
+  {
+    name: "Business Stakeholder", color: "#4DC8D8", bg: "rgba(11,140,153,",
+    tag: { bg: "rgba(11,140,153,0.25)", border: "rgba(11,140,153,0.5)", color: "#4DC8D8" },
+    summary: "Owns the change landing — ensures the business is ready to adopt what's been built through training, process change, and go-live support.",
+    accountable: "UAT business validation (R/L) and Release go-live (R/L). Responsible for adoption at Operate (R).",
+    delivers: "Training materials, Process documentation, Change readiness assessment, Go-live support, User communications, Adoption monitoring, Continuous improvement recommendations.",
+    consulted: "Consulted at Feasibility, Discovery. Informed during Gate 1, Gate 2, Build.",
+    reportsTo: "Business / Operations",
+    specLink: "#"
+  },
+];
+
+const RACI_COLORS = { R:"#E85D3A", A:"#F2A922", C:"#2B7DD6", I:"#5B6FD6", L:"#0E9E8E" };
+
+// ══════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════
+let currentLayer = 'abstract';
+let currentPhase = null;
+let expandedStages = new Set();
+let expandedPhases = new Set();
+let activeWorkTypeFilter = 'all'; // tracks which work type filter is active
+
+// Define which stages are visible for each work type
+const WORK_TYPE_STAGES = {
+  'all': ['1', '2', 'g1', '3', 'g2', '4', '5', '6', '7'], // all stages
+  'small-change': ['3', 'g2', '4', '5', '6', '7'], // Discovery onwards (no Phase 1)
+  'live-systems': ['4', '6'], // Build & Release only
+  'tech-debt': ['3', '4', '6', '7'] // Discovery, Build, Release, Operate (no Gates, no UAT)
+};
+
+function setWorkTypeFilter(filterType) {
+  activeWorkTypeFilter = filterType;
+  
+  // Update visual active state on work type cards
+  document.querySelectorAll('.wt-card').forEach(card => card.classList.remove('active'));
+  const activeCard = document.getElementById('wt-' + filterType);
+  if (activeCard) activeCard.classList.add('active');
+  
+  // If we're on a phase or all-stages view, rebuild it with the filter
+  if (currentLayer === 'phase') {
+    showPhase(currentPhase);
+  } else if (currentLayer === 'all-stages') {
+    showAllStages();
+  }
+  
+  // If phases are expanded on overview, rebuild them
+  expandedPhases.forEach(phaseId => {
+    const container = document.getElementById('phase-expansion-' + phaseId);
+    if (container) {
+      const stagesContainer = container.querySelector('.phase-expansion-stages');
+      if (stagesContainer) {
+        stagesContainer.innerHTML = '';
+        const phaseStages = STAGES.filter(s => s.phase === phaseId && isStageVisibleForWorkType(s.id));
+        phaseStages.forEach(s => stagesContainer.innerHTML += buildStageCard(s));
+      }
+    }
+  });
+}
+
+function isStageVisibleForWorkType(stageId) {
+  const visibleStages = WORK_TYPE_STAGES[activeWorkTypeFilter];
+  return visibleStages.includes(String(stageId));
+}
+
+function togglePhaseExpansion(phaseId, event) {
+  event.stopPropagation();
+  const card = document.getElementById('phase-card-' + phaseId);
+  const expansion = document.getElementById('phase-expansion-' + phaseId);
+  
+  if (expandedPhases.has(phaseId)) {
+    expandedPhases.delete(phaseId);
+    card.classList.remove('expanded');
+    expansion.classList.remove('open');
+  } else {
+    expandedPhases.add(phaseId);
+    card.classList.add('expanded');
+    expansion.classList.add('open');
+    
+    // Build stage cards for this phase if not already built
+    const container = expansion.querySelector('.phase-expansion-stages');
+    if (!container.hasChildNodes()) {
+      const phaseStages = STAGES.filter(s => s.phase === phaseId && isStageVisibleForWorkType(s.id));
+      phaseStages.forEach(s => container.innerHTML += buildStageCard(s));
+    }
+  }
+}
+
+function showLayer(layer) {
+  document.querySelectorAll('.layer').forEach(l => l.classList.remove('active'));
+  document.getElementById('layer-' + layer).classList.add('active');
+  currentLayer = layer;
+  updateBreadcrumb();
+}
+
+function showPhase(phase) {
+  currentPhase = phase;
+  const phaseStages = STAGES.filter(s => s.phase === phase && isStageVisibleForWorkType(s.id));
+  
+  const phaseNames = { shape: "Shape", build: "Build", ship: "Ship & Prove" };
+  const phaseQuestions = {
+    shape: "Is this worth building, and when?",
+    build: "Design it right, then manufacture it.",
+    ship: "Validate, deploy, and prove value."
+  };
+  
+  document.getElementById('phaseTitle').textContent = phaseNames[phase];
+  document.getElementById('phaseSubtitle').textContent = phaseQuestions[phase];
+  
+  const container = document.getElementById('stagesContainer');
+  container.innerHTML = '';
+  phaseStages.forEach(s => container.innerHTML += buildStageCard(s));
+  
+  showLayer('phase');
+}
+
+function showAllStages() {
+  currentPhase = 'all';
+  const visibleStages = STAGES.filter(s => isStageVisibleForWorkType(s.id));
+  const container = document.getElementById('allStagesContainer');
+  container.innerHTML = '';
+  visibleStages.forEach(s => container.innerHTML += buildStageCard(s));
+  showLayer('all-stages');
+}
+
+function updateBreadcrumb() {
+  const bc = document.getElementById('breadcrumb');
+  if (currentLayer === 'abstract') {
+    bc.innerHTML = `<span class="breadcrumb-item active">Overview</span>`;
+  } else if (currentLayer === 'phase') {
+    const phaseNames = { shape: "Shape", build: "Build", ship: "Ship & Prove" };
+    bc.innerHTML = `
+      <span class="breadcrumb-item" onclick="showLayer('abstract')">Overview</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item active">${phaseNames[currentPhase]}</span>`;
+  } else if (currentLayer === 'all-stages') {
+    bc.innerHTML = `
+      <span class="breadcrumb-item" onclick="showLayer('abstract')">Overview</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item active">All 9 Stages</span>`;
+  } else if (currentLayer === 'roles') {
+    bc.innerHTML = `
+      <span class="breadcrumb-item" onclick="showLayer('abstract')">Overview</span>
+      <span class="breadcrumb-sep">›</span>
+      <span class="breadcrumb-item active">Role Definitions</span>`;
+  }
+}
+
+function buildStageCard(s) {
+  const isGate = s.gate;
+  const headerBg = isGate
+    ? `linear-gradient(135deg, ${s.color}dd, ${s.color}99)`
+    : `linear-gradient(135deg, ${s.color}cc, ${s.color}88)`;
+  
+  const outputsHtml = s.outputs.slice(0,3).map(o =>
+    `<div class="stage-output-item"><div class="stage-output-dot" style="background:${s.color}"></div>${o}</div>`
+  ).join('');
+  
+  const activeRoles = s.raci.filter(r => r.pills.length > 0).slice(0, 4);
+  const raciSummary = activeRoles.map(r => {
+    const firstPill = r.pills[0];
+    const bg = RACI_COLORS[firstPill] || 'rgba(255,255,255,0.2)';
+    return `<span class="raci-pill-sm" style="background:${bg}33; color:${bg}; border:1px solid ${bg}55;">${firstPill} <span style="opacity:0.6;">${r.role.split(' ')[0]}</span></span>`;
+  }).join('');
+  
+  const borderStyle = isGate ? `border-color:${s.color}88;` : '';
+  
+  // Build expansion content
+  let expansionHtml = '';
+  
+  // Batch info
+  if (s.batch) {
+    expansionHtml += `<div class="expansion-section"><div class="expansion-section-title">Batch Mode</div>`;
+    if (s.batch.project) {
+      expansionHtml += `<div class="batch-info-box" style="background:${s.batch.project.bg}; border-color:${s.batch.project.border};">
+        <div class="batch-info-title" style="color:${s.batch.project.color};">${s.batch.project.label}</div>
+        <div class="batch-info-text">${s.batch.project.text}</div>
+      </div>`;
+    }
+    if (s.batch.other) {
+      expansionHtml += `<div class="batch-info-box" style="background:${s.batch.other.bg}; border-color:${s.batch.other.border};">
+        <div class="batch-info-title" style="color:${s.batch.other.color};">${s.batch.other.label}</div>
+        <div class="batch-info-text">${s.batch.other.text}</div>
+      </div>`;
+    }
+    expansionHtml += `</div>`;
+  }
+  
+  // All outputs
+  expansionHtml += `<div class="expansion-section"><div class="expansion-section-title">All Outputs</div>`;
+  s.outputs.forEach(o => {
+    expansionHtml += `<div class="expansion-output-item">
+      <div class="expansion-output-dot" style="background:${s.color};"></div>${o}
+    </div>`;
+  });
+  expansionHtml += `</div>`;
+  
+  // Full RACI
+  expansionHtml += `<div class="expansion-section"><div class="expansion-section-title">Full RACI</div>`;
+  s.raci.forEach(row => {
+    if (row.pills.length === 0) return;
+    const deliv = s.deliverables && s.deliverables[row.role] ? s.deliverables[row.role] : null;
+    expansionHtml += `<div class="expansion-raci-row">
+      <div style="flex:1;">
+        <div class="expansion-raci-role">${row.role}</div>
+        ${deliv ? `<div class="expansion-raci-deliverables">→ ${deliv}</div>` : ''}
+      </div>
+      <div class="expansion-pills">${row.pills.map(p => `<div class="rpill ${p}">${p}</div>`).join('')}</div>
+    </div>`;
+  });
+  expansionHtml += `</div>`;
+  
+  return `
+  <div class="stage-wrapper">
+    <div class="stage-card${isGate ? ' gate' : ''}" id="card-${s.id}" style="${borderStyle}">
+      <div class="stage-card-header" style="background:${headerBg}">
+        <div class="stage-card-header-content">
+          ${isGate ? `<span class="gate-icon">🔒</span>` : ''}
+          <div class="stage-number">${s.number}</div>
+          <div class="stage-name">${s.name}</div>
+          <div class="stage-subtitle">${s.subtitle}</div>
+        </div>
+        <div class="expand-indicator" onclick="toggleStageExpansion('${s.id}')">▼</div>
+      </div>
+      <div class="stage-card-body">
+        <div class="stage-section-label">Key Outputs</div>
+        ${outputsHtml}
+        <div class="stage-raci-summary">${raciSummary}</div>
+      </div>
+    </div>
+    <div class="stage-expansion" id="expansion-${s.id}">
+      <div class="stage-expansion-inner">${expansionHtml}</div>
+    </div>
+  </div>`;
+}
+
+function toggleStageExpansion(stageId) {
+  const card = document.getElementById('card-' + stageId);
+  const expansion = document.getElementById('expansion-' + stageId);
+  
+  if (expandedStages.has(stageId)) {
+    expandedStages.delete(stageId);
+    card.classList.remove('expanded');
+    expansion.classList.remove('open');
+  } else {
+    expandedStages.add(stageId);
+    card.classList.add('expanded');
+    expansion.classList.add('open');
+  }
+}
+
+function expandAllInView() {
+  STAGES.forEach(s => {
+    const card = document.getElementById('card-' + s.id);
+    const expansion = document.getElementById('expansion-' + s.id);
+    if (card && expansion) {
+      expandedStages.add(s.id);
+      card.classList.add('expanded');
+      expansion.classList.add('open');
+    }
+  });
+}
+
+function collapseAllInView() {
+  STAGES.forEach(s => {
+    const card = document.getElementById('card-' + s.id);
+    const expansion = document.getElementById('expansion-' + s.id);
+    if (card && expansion) {
+      expandedStages.delete(s.id);
+      card.classList.remove('expanded');
+      expansion.classList.remove('open');
+    }
+  });
+}
+
+// ══════════════════════════════════════════
+// BUILD ROLES
+// ══════════════════════════════════════════
+const rolesGrid = document.getElementById('rolesGrid');
+ROLES.forEach(role => {
+  const teamHtml = role.team ? `<br><strong>Team:</strong> ${role.team}` : '';
+  rolesGrid.innerHTML += `
+  <div class="role-card">
+    <div class="role-card-header">
+      <span class="role-tag" style="background:${role.tag.bg}; border:1px solid ${role.tag.border}; color:${role.tag.color};">${role.name}</span>
+    </div>
+    <div class="role-summary">${role.summary}</div>
+    <div class="role-detail">
+      <strong>Accountable for:</strong> ${role.accountable}<br>
+      <strong>Key deliverables:</strong> ${role.delivers}<br>
+      <strong>Involvement:</strong> ${role.consulted}
+      ${role.reportsTo !== '—' ? `<br><strong>Reports to:</strong> ${role.reportsTo}` : ''}
+      ${teamHtml}
+    </div>
+    <a class="role-spec-link" href="${role.specLink}" onclick="return false;" title="Coming soon">
+      📄 Role Spec <span style="font-size:9px; opacity:0.5;">(coming soon)</span>
+    </a>
+  </div>`;
+});
+</script>
+</body>
+</html>
