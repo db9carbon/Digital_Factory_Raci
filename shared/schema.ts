@@ -1,18 +1,35 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const phases = pgTable("phases", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  timing: text("timing"),
+  order: integer("order").notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const stages = pgTable("stages", {
+  id: serial("id").primaryKey(),
+  phaseId: integer("phase_id").notNull(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  order: integer("order").notNull(),
+  raciData: jsonb("raci_data").$type<Record<string, string>>(), // role -> R/A/C/I
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const roles = pgTable("roles", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  responsibilities: text("responsibilities"),
+});
+
+export const insertPhaseSchema = createInsertSchema(phases);
+export const insertStageSchema = createInsertSchema(stages);
+export const insertRoleSchema = createInsertSchema(roles);
+
+export type Phase = typeof phases.$inferSelect;
+export type Stage = typeof stages.$inferSelect;
+export type Role = typeof roles.$inferSelect;
