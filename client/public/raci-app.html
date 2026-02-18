@@ -674,7 +674,11 @@ const STAGES = [
     outputs: ["Business Solution Concept", "High Level BRD (draft)", "T-shirt sizing", "Risk flags", "Squad identification", "High-level dependencies"],
     deliverables: {
       "Pre-Sales & Business Solution": "Business Solution Concept, High Level BRD, T-shirt sizing",
-      "Engineering": "Technical T-shirt sizing, Technical risk flags"
+      "BA": "Process/Requirements gathering support, Stakeholder interviews, Initial process/requirements documentation",
+      "PM": "External customer dependencies identification, Internal dependencies mapping, High-level coordination plan",
+      "PO (via Head of PO)": "High-level requirements capture, Outcome framing, Scope envelope definition",
+      "Engineering": "Technical T-shirt sizing, Technical risk flags",
+      "Business Change": "Change impact assessment, Training needs identification, Organizational readiness flags"
     },
     raci: [
       { role: "Exec Sponsor", pills: ["I"] },
@@ -682,11 +686,12 @@ const STAGES = [
       { role: "Pre-Sales & Business Solution", pills: ["A","R","L"] },
       { role: "BA", pills: ["R"] },
       { role: "PM", pills: ["R"] },
-      { role: "PO (via Head of PO)", pills: ["C"] },
+      { role: "PO (via Head of PO)", pills: ["A","R"] },
       { role: "Product", pills: ["I"] }, { role: "Delivery", pills: ["I"] },
       { role: "Delivery Mgr", pills: ["I"] },
       { role: "Engineering", pills: ["R","C"] },
       { role: "Business Stakeholder", pills: ["C"] },
+      { role: "Business Change", pills: ["C"] },
     ]
   },
   {
@@ -696,6 +701,7 @@ const STAGES = [
     outputs: ["Prioritisation decision", "Updated roadmap", "Programme lead assigned", "Schedule allocation"],
     deliverables: {
       "Exec Sponsor": "Prioritisation decision, Roadmap approval",
+      "PM": "Gate materials preparation, External/internal dependency summary",
       "Delivery": "Updated roadmap, Schedule allocation"
     },
     raci: [
@@ -722,11 +728,12 @@ const STAGES = [
     outputs: ["Full BRD", "Solution blueprint", "Architecture blueprint", "User stories in Jira", "Lead squad assignment", "Squad work packages"],
     deliverables: {
       "Pre-Sales & Business Solution": "Business requirements validation, Solution blueprint",
-      "BA": "Full BRD, User stories, Integration contracts",
+      "BA": "Full BRD (under PO direction), User stories, Integration contracts",
       "PM": "Cross-squad dependency map, Orchestration recommendation",
-      "PO (via Head of PO)": "Story prioritisation, Acceptance criteria drafts",
+      "PO (via Head of PO)": "High-level requirements and value capture, Scope batches/envelopes, Initiative sequencing, Story prioritisation (outcome-focused), Acceptance criteria, Lead PO coordination (multi-squad)",
       "Delivery Mgr": "Delivery plan, Cross-squad dependencies",
-      "Engineering": "Technical design, Architecture blueprint, Integration specs"
+      "Engineering": "Technical design, Architecture blueprint, Integration specs",
+      "Business Change": "UAT plan and scope, Training strategy, Process change documentation, Stakeholder communication plan"
     },
     raci: [
       { role: "Exec Sponsor", pills: ["I"] },
@@ -740,6 +747,7 @@ const STAGES = [
       { role: "Delivery Mgr", pills: ["R"] },
       { role: "Engineering", pills: ["A","L"] },
       { role: "Business Stakeholder", pills: ["C"] },
+      { role: "Business Change", pills: ["R"] },
     ]
   },
   {
@@ -747,7 +755,9 @@ const STAGES = [
     color: "#6BAA3A", timing: "1 meeting", gate: true,
     batch: null,
     outputs: ["Baselined scope", "Refined tickets", "Dev squad capacity confirmed", "Post-discovery estimates"],
-    deliverables: {},
+    deliverables: {
+      "PM": "Gate materials preparation, External/internal dependency confirmation, Coordination readiness"
+    },
     raci: [
       { role: "Exec Sponsor", pills: ["I"] },
       { role: "Relationship Mgr", pills: ["I"] },
@@ -771,7 +781,7 @@ const STAGES = [
     outputs: ["Working software", "Refined tickets (done)", "Epics done", "Demos", "Regression & proofing"],
     deliverables: {
       "PM": "Business/customer dependency coordination",
-      "PO (via Head of PO)": "Acceptance criteria, Story refinement",
+      "PO (via Head of PO)": "Acceptance criteria, Story refinement, Cross-squad value narrative (multi-squad), Batch release coordination",
       "Delivery": "Flow monitoring, Confidence tracking, Blockers resolution",
       "Delivery Mgr": "Sprint delivery, Velocity tracking, Demo coordination, Cross-squad dependencies",
       "Engineering": "Working software, Unit tests, Integration tests, Technical documentation"
@@ -801,7 +811,8 @@ const STAGES = [
       "PM": "UAT planning, Test reporting",
       "PO (via Head of PO)": "Acceptance validation",
       "Delivery Mgr": "UAT environment management",
-      "Business Stakeholder": "Training materials, Process documentation, Readiness assessment"
+      "Business Stakeholder": "Training materials, Process documentation, Readiness assessment",
+      "Business Change": "UAT execution and coordination, Training delivery, Business readiness sign-off, Process documentation"
     },
     raci: [
       { role: "Exec Sponsor", pills: ["A"] },
@@ -814,6 +825,7 @@ const STAGES = [
       { role: "Delivery Mgr", pills: ["R"] },
       { role: "Engineering", pills: ["C"] },
       { role: "Business Stakeholder", pills: ["R","L"] },
+      { role: "Business Change", pills: ["A","R"] },
     ]
   },
   {
@@ -826,7 +838,8 @@ const STAGES = [
       "Delivery": "Release tracking, Deployment confirmation",
       "Delivery Mgr": "Deployment coordination, Rollback planning, Release documentation",
       "Engineering": "Deployment execution, Smoke testing",
-      "Business Stakeholder": "Go-live support, User communications, Training delivery"
+      "Business Stakeholder": "Go-live support, User communications, Training delivery",
+      "Business Change": "Go-live coordination (non-technical), User communications, Training support, Process cutover"
     },
     raci: [
       { role: "Exec Sponsor", pills: ["I"] },
@@ -840,6 +853,7 @@ const STAGES = [
       { role: "Delivery Mgr", pills: ["R","L"] },
       { role: "Engineering", pills: ["R","C"] },
       { role: "Business Stakeholder", pills: ["R","L"] },
+      { role: "Business Change", pills: ["R"] },
     ]
   },
   {
@@ -850,10 +864,11 @@ const STAGES = [
     deliverables: {
       "Exec Sponsor": "Value realisation review",
       "Relationship Mgr": "Business feedback collection",
-      "PO (via Head of PO)": "Feature adoption tracking",
+      "PO (via Head of PO)": "Value realisation vs. baseline outcomes, Feature adoption tracking, Iteration recommendations",
       "Delivery": "Value metrics reporting, Confidence tracking",
       "Delivery Mgr": "Operational handover, Lessons learned documentation",
-      "Business Stakeholder": "Adoption monitoring, Continuous improvement recommendations"
+      "Business Stakeholder": "Adoption monitoring, Continuous improvement recommendations",
+      "Business Change": "Adoption support, Process optimization recommendations, Change facilitation"
     },
     raci: [
       { role: "Exec Sponsor", pills: ["A","R"] },
@@ -861,12 +876,13 @@ const STAGES = [
       { role: "Pre-Sales & Business Solution", pills: ["I"] },
       { role: "BA", pills: ["I"] },
       { role: "PM", pills: ["C"] },
-      { role: "PO (via Head of PO)", pills: ["R"] },
+      { role: "PO (via Head of PO)", pills: ["A","R"] },
       { role: "Product", pills: ["R"] },
       { role: "Delivery", pills: ["R","L"] },
       { role: "Delivery Mgr", pills: ["R"] },
       { role: "Engineering", pills: ["C"] },
       { role: "Business Stakeholder", pills: ["R"] },
+      { role: "Business Change", pills: ["C"] },
     ]
   },
 ];
@@ -906,11 +922,12 @@ const ROLES = [
   {
     name: "Business Analyst (BA)", color: "#9BAAFF", bg: "rgba(91,111,214,",
     tag: { bg: "rgba(91,111,214,0.25)", border: "rgba(91,111,214,0.5)", color: "#9BAAFF" },
-    summary: "The requirements engine — documents what the business needs with enough rigour that Engineering can build it right first time.",
-    accountable: "Responsible at Feasibility (R), Discovery (R), UAT (R) — requirements and validation throughout.",
-    delivers: "High Level BRD (draft), Full BRD, User stories, Integration contracts, UAT scripts & defect logging.",
-    consulted: "Consulted at Gate 1, Gate 2, Build, Release.",
-    reportsTo: "Pre-Sales & Business Solution",
+    summary: "The requirements engine — documents what the business needs with enough rigour that Engineering can build it right first time. Works under PO direction during Discovery and Build to translate outcomes into detailed specifications.",
+    accountable: "Responsible at Feasibility (R), Discovery (R), UAT (R) — requirements quality and documentation completeness throughout.",
+    delivers: "High Level BRD (draft), Full BRD (under PO direction), User stories, Integration contracts, UAT scripts & defect logging.",
+    consulted: "Consulted at Gate 1, Gate 2, Build, Release. Works under Product Owner direction operationally during Discovery & Build.",
+    reportsTo: "Pre-Sales & Business Solution (structurally) | Works under PO direction (operationally)",
+    team: "Aligned to specific products/squads for continuity and business context.",
     specLink: "#"
   },
   {
@@ -948,11 +965,12 @@ const ROLES = [
   {
     name: "Product Owner (PO)", color: "#A3D96A", bg: "rgba(107,170,58,",
     tag: { bg: "rgba(107,170,58,0.25)", border: "rgba(107,170,58,0.5)", color: "#A3D96A" },
-    summary: "The squad's product conscience — shapes the backlog, defines acceptance, and stays with the work from Discovery all the way through to live.",
-    accountable: "Squad building the right thing — Discovery (A/R/L). Responsible through Build, UAT, Release, and Operate (R all).",
-    delivers: "Product backlog, Story prioritisation, Acceptance criteria, Release & UAT validation, Feature adoption tracking.",
-    consulted: "Consulted at Feasibility, Gate 1.",
+    summary: "Maximizes value delivery and ensures alignment with business outcomes. Leads stakeholder engagement, captures high-level requirements, defines WHAT gets built and WHEN. Works with BA to translate outcomes into detailed specifications. Accountable for value realisation from intake through to live.",
+    accountable: "High-level requirements and outcome framing at Feasibility (A/R). Squad value sequencing at Discovery (A/R/L). Value realisation at Operate (A/R). Ensures teams understand the 'why' behind their work.",
+    delivers: "High-level requirements capture, Outcome framing, Scope batches/envelopes, Initiative sequencing, Story prioritisation (outcome-focused), Acceptance criteria, Value realisation tracking, Lead PO coordination (multi-squad).",
+    consulted: "Leads PO↔BA flow: PO captures high-level requirements from stakeholders → hands to BA for detailed breakdown → validates alignment with outcomes. For multi-squad work, experienced POs step into Lead PO role for coordination.",
     reportsTo: "Product capability (via Head of PO)",
+    team: "Aligned to specific products/squads for continuity and accountability. BAs work under PO direction during Discovery & Build.",
     specLink: "#"
   },
   {
@@ -983,6 +1001,17 @@ const ROLES = [
     delivers: "Training materials, Process documentation, Change readiness assessment, Go-live support, User communications, Adoption monitoring, Continuous improvement recommendations.",
     consulted: "Consulted at Feasibility, Discovery. Informed during Gate 1, Gate 2, Build.",
     reportsTo: "Business / Operations",
+    specLink: "#"
+  },
+  {
+    name: "Business Change", color: "#E8A87C", bg: "rgba(232,168,124,",
+    tag: { bg: "rgba(232,168,124,0.25)", border: "rgba(232,168,124,0.5)", color: "#E8A87C" },
+    summary: "Professional change management capability focused on non-technical coordination, business readiness, and adoption. Operates alongside Business Stakeholders (who are the actual users/process owners).",
+    accountable: "Business readiness and UAT coordination (A/R at UAT). Change impact assessment, training delivery, and adoption support throughout delivery lifecycle.",
+    delivers: "Change impact assessment (Feasibility), UAT plan and execution (Discovery→UAT), Training strategy and delivery, User communications, Go-live coordination (non-technical), Process optimization recommendations.",
+    consulted: "Consulted at Feasibility (C) for change impact. Responsible at Discovery (R) for UAT planning and training strategy. Accountable at UAT (A/R) for business readiness. Responsible at Release (R) for go-live coordination. Consulted at Operate (C) for adoption support.",
+    reportsTo: "Business Change Office / Operations",
+    team: "Does NOT own technical delivery—focuses on business-side activities and change enablement.",
     specLink: "#"
   },
 ];
